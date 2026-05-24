@@ -34,13 +34,14 @@ Looking at this code, there are four clear problems:
 
 I deployed the vulnerable Flask snippet on my Kali Linux VM. I added a basic SQLite setup to simulate the database calls and replaced `send_email()` with a `print()` so the reset link just shows up in the terminal — no actual email server needed. The app ran fine at `http://127.0.0.1:5000`.
 
-![alt text](screenshots/Q1-Fig2.png)
+![alt text](screenshots/bruteforce.png)
 
 ### (ii) Brute-Forcing the 6-Digit OTP Endpoint
 
 I modified the endpoint to generate a 6-digit OTP instead of an MD5 token, and made sure the `/verify-otp` endpoint had absolutely no rate limiting. Then I wrote the following script to brute-force it:
 
-![alt text](screenshots/bruteforce.png)
+
+![alt text](screenshots/Q1-Fig2.png)
 
 ![alt text](screenshots/bruteforce-running1.png)
 
@@ -68,7 +69,7 @@ Here's a rewritten version of the `/forgot` endpoint that fixes all four vulnera
 
 ### (ii) Three Operational Defences method
 
-** Defence Method 1 — Rate Limiting on the Reset Endpoint**
+**Defence Method 1 — Rate Limiting on the Reset Endpoint**
 
 The server should cap password reset requests to something like 3–5 per email per hour, enforced at the nginx or WAF level. Without this, an attacker can hammer the endpoint fast enough to generate dozens of predictable MD5 tokens within the same second — making the timing attack from Part A trivially easy. Rate limiting removes that window entirely.
 
